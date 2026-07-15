@@ -10,6 +10,8 @@ import com.example.newsapp.databinding.ActivityDetailsBinding
 import com.example.newsapp.model.Article
 import com.example.newsapp.utils.DateUtils
 import com.example.newsapp.utils.TextUtils
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class DetailsActivity : AppCompatActivity() {
 
@@ -20,6 +22,8 @@ class DetailsActivity : AppCompatActivity() {
 
         binding = ActivityDetailsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        setupSystemBars()
 
         val article = getArticleFromIntent()
 
@@ -57,6 +61,25 @@ class DetailsActivity : AppCompatActivity() {
 
                 startActivity(browserIntent)
             }
+        }
+    }
+
+    private fun setupSystemBars() {
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.toolbarDetails) { view, insets ->
+
+            val systemBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+            )
+
+            view.setPadding(
+                view.paddingLeft,
+                systemBars.top,
+                view.paddingRight,
+                view.paddingBottom
+            )
+
+            insets
         }
     }
 

@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.newsapp.model.Article
 import com.example.newsapp.repository.NewsRepository
 import kotlinx.coroutines.launch
+import android.util.Log
 
 class NewsViewModel : ViewModel() {
 
@@ -37,13 +38,11 @@ class NewsViewModel : ViewModel() {
         }
 
         _isLoading.value = true
-
         _error.value = null
 
         viewModelScope.launch {
 
             try {
-
                 val response = repository.getNews()
 
                 if (response.isSuccessful) {
@@ -58,18 +57,14 @@ class NewsViewModel : ViewModel() {
                     }
 
                 } else {
-
                     _error.value =
                         "Unable to load news. Error: ${response.code()}"
                 }
 
             } catch (e: Exception) {
-
-                _error.value =
-                    "Network Error: ${e.message}"
+                _error.value = "Network Error: ${e.message}"
 
             } finally {
-
                 _isLoading.value = false
             }
         }

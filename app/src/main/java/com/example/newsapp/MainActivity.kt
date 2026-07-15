@@ -14,6 +14,8 @@ import com.example.newsapp.databinding.ActivityMainBinding
 import com.example.newsapp.model.Article
 import com.example.newsapp.viewmodel.NewsViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
 
@@ -30,6 +32,8 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(binding.root)
 
+        setupSystemBars()
+
         setupRecyclerView()
 
         setupViewModel()
@@ -42,12 +46,41 @@ class MainActivity : AppCompatActivity() {
 
         setupRetryButton()
 
+        setupSwipeRefresh()
+
         viewModel.fetchNews()
+    }
+
+    private fun setupSystemBars() {
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.toolbar) { view, insets ->
+
+            val systemBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+            )
+
+            view.setPadding(
+                view.paddingLeft,
+                systemBars.top,
+                view.paddingRight,
+                view.paddingBottom
+            )
+
+            insets
+        }
     }
 
     private fun setupRetryButton() {
 
         binding.btnRetry.setOnClickListener {
+
+            viewModel.fetchNews(forceRefresh = true)
+        }
+    }
+
+    private fun setupSwipeRefresh() {
+
+        binding.swipeRefreshLayout.setOnRefreshListener {
 
             viewModel.fetchNews(forceRefresh = true)
         }
@@ -102,8 +135,15 @@ class MainActivity : AppCompatActivity() {
         viewModel.isLoading.observe(this) { isLoading ->
 
             binding.progressBar.visibility =
-                if (isLoading) View.VISIBLE
-                else View.GONE
+                if (isLoading && !binding.swipeRefreshLayout.isRefreshing) {
+                    View.VISIBLE
+                } else {
+                    View.GONE
+                }
+
+            if (!isLoading) {
+                binding.swipeRefreshLayout.isRefreshing = false
+            }
         }
 
 
